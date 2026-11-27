@@ -28,7 +28,7 @@ const reveal = {
 export function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-[#070A0F] text-slate-100 selection:bg-blue-600 selection:text-white">
-      <section className="relative flex min-h-[94vh] items-center justify-center overflow-hidden border-b border-slate-800">
+      <section className="relative flex min-h-[84vh] items-center justify-center overflow-hidden border-b border-slate-800">
         <motion.div
           initial={{ scale: 1.08 }}
           animate={{ scale: 1.02 }}
@@ -49,7 +49,7 @@ export function Home() {
           />
         </motion.div>
 
-        <div className="container relative z-10 mx-auto px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="container relative z-10 mx-auto px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
           <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
             <motion.div
               initial="hidden"

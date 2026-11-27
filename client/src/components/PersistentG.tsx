@@ -53,8 +53,6 @@ export function PersistentG() {
   useEffect(() => {
     if (location.startsWith("/admin")) return;
     setShowNudge(false);
-    const timer = window.setTimeout(() => setShowNudge(true), 1800);
-    return () => window.clearTimeout(timer);
   }, [location]);
 
   if (location.startsWith("/admin")) return null;
