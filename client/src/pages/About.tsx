@@ -182,7 +182,7 @@ export function About() {
             </h2>
 
             <p className="mt-4 text-base sm:text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
-              OCG LAB is the technology and AI research unit of OCG. We build custom agentic workflows, multi-agent underwriting pipelines, spatial property visualizations, and conversational interfaces tailored to real-world real estate operations.
+              OCG LAB is an operationally separate sister company under Ocasio Collective focused on commercial software, intelligent agents, operating systems, and technology infrastructure—providing the real estate intelligence pipelines deployed across OCG ICT operations.
             </p>
 
             <div className="mt-8 grid sm:grid-cols-3 gap-4 text-left max-w-4xl mx-auto">

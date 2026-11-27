@@ -6,11 +6,11 @@ export default function Footer() {
   return (
     <footer className="border-t border-slate-800/80 bg-[#05070B] text-slate-400 py-16 lg:py-20">
       <div className="container">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr_1fr_1fr_1fr]">
           <div className="space-y-4">
             <OCGWordmark size="md" showDescriptor={true} />
             <p className="text-xs leading-relaxed text-slate-400 max-w-sm">
-              OCG is a real estate investment and acquisition company combining investment strategy, renovation architecture, financing intelligence, and automated operational systems.
+              OCG (OCG ICT) is a real estate investment, acquisition, renovation, and development company combining investment strategy, property transformation, and disciplined Wichita market execution.
             </p>
             <div className="text-[11px] text-slate-400 font-mono pt-2 space-y-1">
               <div>Legal: Ocasio Collective, LLC d/b/a The OC Group</div>
@@ -38,6 +38,35 @@ export default function Footer() {
               <li className="flex items-center gap-1.5 text-slate-400"><span className="font-semibold text-slate-300">HUNTER:</span> Deal Finder</li>
               <li className="flex items-center gap-1.5 text-slate-400"><span className="font-semibold text-slate-300">VICTOR:</span> Underwriting & Scoping</li>
               <li className="flex items-center gap-1.5 text-slate-400"><span className="font-semibold text-slate-300">PIPER:</span> Pipeline Engine</li>
+            </ul>
+          </div>
+
+          <div className="space-y-3" aria-label="The OC Group Companies">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-200">The OC Group</div>
+            <ul className="space-y-2 text-xs">
+              <li className="text-white font-semibold">OCG / OCG ICT — Real Estate &amp; Acquisitions</li>
+              <li>
+                <a
+                  href="https://ocglab.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cross-company="ocg-lab"
+                  className="text-slate-400 hover:text-white transition-colors"
+                >
+                  OCG LAB — Commercial Technology &amp; AI
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://ocglab.com/media.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cross-company="ocg-media"
+                  className="text-slate-400 hover:text-white transition-colors"
+                >
+                  OCG MEDIA — Creative Studio &amp; Marketplace
+                </a>
+              </li>
             </ul>
           </div>
 
