@@ -1,0 +1,33 @@
+declare module "@/vendor/three.module.min.js" {
+  export const WebGLRenderer: any;
+  export const PCFSoftShadowMap: any;
+  export const ACESFilmicToneMapping: any;
+  export const SRGBColorSpace: any;
+  export const RepeatWrapping: any;
+  export const BackSide: any;
+  export const AdditiveBlending: any;
+  export const Scene: any;
+  export const Color: any;
+  export const FogExp2: any;
+  export const PerspectiveCamera: any;
+  export const HemisphereLight: any;
+  export const DirectionalLight: any;
+  export const PointLight: any;
+  export const Vector3: any;
+  export const Quaternion: any;
+  export const Clock: any;
+  export const Group: any;
+  export const Mesh: any;
+  export const Points: any;
+  export const BoxGeometry: any;
+  export const CylinderGeometry: any;
+  export const ConeGeometry: any;
+  export const SphereGeometry: any;
+  export const IcosahedronGeometry: any;
+  export const BufferGeometry: any;
+  export const BufferAttribute: any;
+  export const CanvasTexture: any;
+  export const MeshStandardMaterial: any;
+  export const MeshPhysicalMaterial: any;
+  export const ShaderMaterial: any;
+}

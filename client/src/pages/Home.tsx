@@ -19,6 +19,7 @@ import { Calculators } from '@/components/Calculators';
 import { TechnologyPipelineSequence } from '@/components/TechnologyPipelineSequence';
 import { OriginStorySequence } from '@/components/OriginStorySequence';
 import { WichitaLandmarkRibbon } from '@/components/WichitaLandmarkRibbon';
+import { ProjectEvolutionHero } from '@/components/ProjectEvolutionHero';
 
 const reveal = {
   hidden: { opacity: 0, y: 28 },
@@ -28,7 +29,8 @@ const reveal = {
 export function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-[#070A0F] text-slate-100 selection:bg-blue-600 selection:text-white">
-      <section className="relative flex min-h-[84vh] items-center justify-center overflow-hidden border-b border-slate-800">
+      <ProjectEvolutionHero />
+      <section id="ocg-ict-overview" className="relative flex min-h-[84vh] items-center justify-center overflow-hidden border-b border-slate-800">
         <motion.div
           initial={{ scale: 1.08 }}
           animate={{ scale: 1.02 }}
@@ -72,12 +74,12 @@ export function Home() {
                 <OCGWordmark size="hero" />
               </div>
 
-              <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl">
+              <h2 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl">
                 ACQUIRE INTELLIGENTLY.<br />
                 <span className="bg-gradient-to-r from-blue-400 via-blue-200 to-slate-200 bg-clip-text text-transparent">
                   TRANSFORM STRATEGICALLY.
                 </span>
-              </h1>
+              </h2>
 
               <p className="mt-6 max-w-2xl text-base font-normal leading-relaxed text-slate-200 drop-shadow sm:text-lg lg:text-xl">
                 Real estate investment, acquisition, renovation strategy, and consulting built around Wichita property intelligence and disciplined execution.
