@@ -37,7 +37,9 @@ export function ProjectEvolutionHero() {
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
 
   const [webglReady, setWebglReady] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+  );
   const [forceInteractive, setForceInteractive] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeStageIdx, setActiveStageIdx] = useState(1);
@@ -53,8 +55,13 @@ export function ProjectEvolutionHero() {
   const targetProgressRef = useRef(0);
   const smoothProgressRef = useRef(0);
   const manualOverrideRef = useRef(false);
+  const dirtyRef = useRef(true);
   const visibilityRef = useRef(visibility);
   visibilityRef.current = visibility;
+
+  useEffect(() => {
+    dirtyRef.current = true;
+  }, [visibility]);
 
   useEffect(() => {
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -164,6 +171,7 @@ export function ProjectEvolutionHero() {
       camera.aspect = w / Math.max(1, h);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      dirtyRef.current = true;
     };
 
     window.addEventListener("scroll", updateScrollTarget, { passive: true });
@@ -296,11 +304,14 @@ export function ProjectEvolutionHero() {
 
     const tick = () => {
       rafId = window.requestAnimationFrame(tick);
-      if (manualOverrideRef.current) return;
+      if (manualOverrideRef.current && !dirtyRef.current) return;
       const elapsed = clock.getElapsedTime();
       const delta = targetProgressRef.current - smoothProgressRef.current;
-      if (Math.abs(delta) > 0.0001 || lastState.bangProgress > 0.002) {
-        smoothProgressRef.current += delta * 0.12;
+      if (dirtyRef.current || Math.abs(delta) > 0.0001 || lastState.bangProgress > 0.002) {
+        if (!manualOverrideRef.current) {
+          smoothProgressRef.current += delta * 0.12;
+        }
+        dirtyRef.current = false;
         applyChoreography(smoothProgressRef.current, elapsed);
         renderer.render(scene, camera);
       }
@@ -414,10 +425,10 @@ export function ProjectEvolutionHero() {
         {/* Three.js WebGL Stage */}
         <div ref={canvasHostRef} className="absolute inset-0 h-full w-full" />
 
-        {/* Subtle legibility gradient along bottom & top-left */}
+        {/* Protective legibility scrim (stronger on mobile so HUD over limestone stays AAA) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070A0F]/88 via-transparent to-[#070A0F]/45"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070A0F]/95 via-[#070A0F]/55 via-45% to-[#070A0F]/45 md:via-[#070A0F]/20 md:via-30%"
         />
 
         {/* Stage 9 seamless obsidian transition veil */}

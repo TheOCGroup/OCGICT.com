@@ -276,8 +276,9 @@ export function buildWichitaResidence(
   // 1. LANDSCAPING & EXTERIOR LIGHTING (Flint Hills site, pavers, organic trees)
   // =========================================================================
   const site = assemblies.landscaping;
-  // Grounded lawn plinth (cutaway around basement footprint so basement stays clean)
+  // Grounded lawn plinth + wide prairie horizon skirt so sky never peeks beneath ground edge
   addBox(site, 54, 0.5, 42, 0, -0.35, 0, mats.grass, false, true);
+  addCyl(site, 145, 145, 0.4, 0, -0.78, 0, mats.grass, 40);
   // Architectural paver driveway leading to 3-car garage
   addBox(site, 8.6, 0.12, 13.0, 8.3, -0.04, 10.2, mats.paver, false, true);
   // Limestone front entry terrace & stepping pads

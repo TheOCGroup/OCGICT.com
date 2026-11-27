@@ -206,8 +206,8 @@ export function evaluateChoreography(rawProgress: number, isMobile: boolean): Ch
     height,
     Math.cos(angle) * radius,
   ];
-  const cameraTarget: [number, number, number] = [0, targetY, 0];
-  const cameraFov = isMobile ? 46 : 38;
+  const cameraTarget: [number, number, number] = [0, isMobile ? targetY - 1.55 : targetY, 0];
+  const cameraFov = isMobile ? 48 : 38;
 
   // Progressive assembly separation factors (0 = assembled, 1 = exploded symphony)
   const roofLift = smoothstep(0.23, 0.37, p);
