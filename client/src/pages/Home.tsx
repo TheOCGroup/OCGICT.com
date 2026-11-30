@@ -19,6 +19,7 @@ import { Calculators } from '@/components/Calculators';
 import { TechnologyPipelineSequence } from '@/components/TechnologyPipelineSequence';
 import { OriginStorySequence } from '@/components/OriginStorySequence';
 import { WichitaLandmarkRibbon } from '@/components/WichitaLandmarkRibbon';
+import { EditorialHero } from '@/components/EditorialHero';
 import { ProjectEvolutionHero } from '@/components/ProjectEvolutionHero';
 
 const reveal = {
@@ -29,6 +30,7 @@ const reveal = {
 export function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-[#070A0F] text-slate-100 selection:bg-blue-600 selection:text-white">
+      <EditorialHero />
       <ProjectEvolutionHero />
       <section id="ocg-ict-overview" tabIndex={-1} className="scroll-mt-20 relative flex min-h-[84vh] items-center justify-center overflow-hidden border-b border-slate-800">
         <motion.div

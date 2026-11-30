@@ -44,7 +44,8 @@ const STRATEGIES = ["All", "Fix & Flip", "BRRRR", "Buy & Hold", "Creative Financ
 
 export default function Marketplace() {
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [listingsUnavailable, setListingsUnavailable] = useState(false);
   const [strategy, setStrategy] = useState("All");
   const [maxPrice, setMaxPrice] = useState(300000);
   const [minArv, setMinArv] = useState(0);
@@ -64,12 +65,13 @@ export default function Marketplace() {
       try {
         const res = await fetch("/api/marketplace/listings");
         if (!res.ok) throw new Error(`Listings failed (${res.status})`);
-        const data = await res.json().catch(() => ({}));
-        if (!cancelled && Array.isArray(data?.listings)) {
+        const data = await res.json();
+        if (!Array.isArray(data?.listings)) throw new Error("Invalid listings response");
+        if (!cancelled) {
           setListings(data.listings as MarketplaceListing[]);
         }
       } catch {
-        /* empty state stands; a listings outage must not break the page */
+        if (!cancelled) setListingsUnavailable(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -303,6 +305,12 @@ export default function Marketplace() {
                   <RefreshCw size={20} className="animate-spin text-[#3B3BFF]" />
                   <span className="text-white/40 text-sm ml-3">Loading deals...</span>
                 </div>
+              ) : listingsUnavailable ? (
+                <div className="card-luxury p-8" role="status">
+                  <h2 className="mb-3 text-2xl font-bold text-white">Listings are temporarily unavailable</h2>
+                  <p className="mb-5 text-slate-300">Contact OCG for current opportunities in the Wichita area.</p>
+                  <Link href="/contact" className="btn-gold">Contact OCG</Link>
+                </div>
               ) : listings.length === 0 ? (
                 /* ── EMPTY STATE: No listings in database ── */
                 <div className="flex flex-col gap-8">
@@ -312,19 +320,19 @@ export default function Marketplace() {
                       <div className="w-16 h-16 rounded-full bg-[#3B3BFF]/10 border border-[#3B3BFF]/20 flex items-center justify-center mx-auto mb-6">
                         <TrendingUp size={28} className="text-[#3B3BFF]" />
                       </div>
-                      <div className="text-[#3B3BFF] text-xs font-semibold tracking-widest uppercase mb-3">Deal Flow Coming Soon</div>
+                      <div className="text-[#3B3BFF] text-xs font-semibold tracking-widest uppercase mb-3">Wichita investment opportunities</div>
                       <h2
                         className="text-white font-bold text-3xl md:text-4xl mb-4 leading-tight"
                         style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
                       >
-                        New Deals Are Being Sourced
+                        No listings are published right now
                       </h2>
                       <p className="text-white/50 text-base max-w-xl mx-auto leading-relaxed mb-8">
-                        We are actively sourcing and vetting investment opportunities in the Wichita market. Every deal is reviewed before it hits this page — no noise, only numbers that make sense.
+                        Tell us what you are looking for, or submit a property for OCG to review.
                       </p>
                       <div className="flex flex-col sm:flex-row gap-4 justify-center">
                         <Link href="/contact" className="btn-gold">
-                          Join the Buyer List <ArrowRight size={16} />
+                          Share Your Buying Criteria <ArrowRight size={16} />
                         </Link>
                         <Link href="/submit-deal" className="btn-ghost-gold">
                           Submit a Deal <Send size={15} />
@@ -333,9 +341,9 @@ export default function Marketplace() {
                     </div>
                     <div className="border-t border-white/6 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/6">
                       {[
-                        { label: "Be First to Know", desc: "Join our buyer list and get notified the moment a new deal is posted — before it goes public." },
+                        { label: "Be First to Know", desc: "Tell OCG what location, property type and budget you are looking for." },
                         { label: "Submit Your Deals", desc: "Wholesalers and deal finders — submit your off-market deals for review. We move fast on the right numbers." },
-                        { label: "Book a Strategy Call", desc: "Not sure what to look for? Book a free 30-minute call and we'll walk you through our current deal criteria." },
+                        { label: "Book a Strategy Call", desc: "Not sure what to look for? Ask OCG to follow up about your investment criteria." },
                       ].map((item) => (
                         <div key={item.label} className="p-8 text-center">
                           <div className="text-white font-semibold mb-2" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>{item.label}</div>

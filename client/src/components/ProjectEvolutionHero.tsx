@@ -205,8 +205,9 @@ export function ProjectEvolutionHero() {
     return (
       <section
         id="project-evolution"
+        tabIndex={-1}
         aria-label="Project Evolution — The Wichita Residence"
-        className="relative overflow-hidden border-b border-slate-800 bg-[#070A0F] py-16 text-slate-100"
+        className="scroll-mt-20 relative overflow-hidden border-b border-slate-800 bg-[#070A0F] py-16 text-slate-100"
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_.9fr]">
@@ -215,9 +216,9 @@ export function ProjectEvolutionHero() {
                 <Sparkles size={12} />
                 <span>Project Evolution · The Wichita Residence</span>
               </div>
-              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+              <h2 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
                 The Wichita Residence
-              </h1>
+              </h2>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
                 An illustrative 4,200-square-foot prairie residence with five
                 bedrooms, four-and-a-half baths, a three-car garage and a
@@ -246,7 +247,7 @@ export function ProjectEvolutionHero() {
               <img
                 src={HERO_RENDER}
                 onError={handleHeroImageError}
-                fetchPriority="high"
+                loading="lazy"
                 alt="Architectural rendering of the Wichita Residence concept"
                 className="aspect-[16/10] w-full object-cover"
               />
@@ -269,8 +270,9 @@ export function ProjectEvolutionHero() {
     <section
       ref={containerRef}
       id="project-evolution"
+        tabIndex={-1}
       aria-label="Project Evolution — The Wichita Residence 3D Architectural Dissection"
-      className="relative h-[440svh] w-full bg-[#070A0F] md:h-[560vh]"
+      className="scroll-mt-20 relative h-[440svh] w-full bg-[#070A0F] md:h-[560vh]"
     >
       <div className="sticky top-20 h-[calc(100svh-5rem)] w-full overflow-hidden border-b border-slate-800/80 bg-[#070A0F]">
         {/* Three.js WebGL Stage */}
@@ -281,7 +283,7 @@ export function ProjectEvolutionHero() {
                 key={STAGE_RENDERS[activeStage.index - 1]}
                 src={STAGE_RENDERS[activeStage.index - 1]}
                 onError={handleHeroImageError}
-                fetchPriority={activeStage.index === 1 ? "high" : "auto"}
+                loading="lazy"
                 alt=""
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -423,9 +425,9 @@ export function ProjectEvolutionHero() {
                 <div className="text-[11px] font-black uppercase tracking-[0.22em] text-amber-300">
                   {activeStage.kicker}
                 </div>
-                <h1 className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                <h2 className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
                   {activeStage.title}
-                </h1>
+                </h2>
                 <p className="mt-2.5 text-xs leading-relaxed text-slate-200 sm:text-sm lg:text-base">
                   {activeStage.subtitle}
                 </p>
