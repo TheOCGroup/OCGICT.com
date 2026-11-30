@@ -30,7 +30,7 @@ export function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-[#070A0F] text-slate-100 selection:bg-blue-600 selection:text-white">
       <ProjectEvolutionHero />
-      <section id="ocg-ict-overview" className="relative flex min-h-[84vh] items-center justify-center overflow-hidden border-b border-slate-800">
+      <section id="ocg-ict-overview" tabIndex={-1} className="scroll-mt-20 relative flex min-h-[84vh] items-center justify-center overflow-hidden border-b border-slate-800">
         <motion.div
           initial={{ scale: 1.08 }}
           animate={{ scale: 1.02 }}

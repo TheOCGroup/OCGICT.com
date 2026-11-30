@@ -20,6 +20,45 @@ export interface BuiltWichitaResidence {
   dispose: () => void;
 }
 
+const geometryLibraries = new WeakMap<object, Map<string, any>>();
+
+function geometryFor(parent: any, key: string, create: () => any) {
+  let root = parent;
+  while (root.parent) root = root.parent;
+  const library = geometryLibraries.get(root)!;
+  if (!library.has(key)) library.set(key, create());
+  return library.get(key);
+}
+
+function batchAssembly(assembly: any) {
+  const groups = new Map<string, any[]>();
+  assembly.updateMatrixWorld(true);
+  assembly.traverse((mesh: any) => {
+    // Transparent panes need per-object sorting as the camera orbits.
+    if (!mesh.isMesh || mesh.material.transparent) return;
+    const key = [mesh.geometry.id, mesh.material.id, mesh.castShadow, mesh.receiveShadow].join(":");
+    const group = groups.get(key) ?? [];
+    group.push(mesh);
+    groups.set(key, group);
+  });
+  const inverse = new THREE.Matrix4().copy(assembly.matrixWorld).invert();
+  const matrix = new THREE.Matrix4();
+  for (const meshes of Array.from(groups.values())) {
+    if (meshes.length < 2) continue;
+    const [first] = meshes;
+    const batch = new THREE.InstancedMesh(first.geometry, first.material, meshes.length);
+    batch.castShadow = first.castShadow;
+    batch.receiveShadow = first.receiveShadow;
+    meshes.forEach((mesh, index) => {
+      batch.setMatrixAt(index, matrix.multiplyMatrices(inverse, mesh.matrixWorld));
+      mesh.removeFromParent();
+    });
+    batch.instanceMatrix.needsUpdate = true;
+    batch.computeBoundingSphere();
+    assembly.add(batch);
+  }
+}
+
 function addBox(
   parent: any,
   w: number,
@@ -32,8 +71,8 @@ function addBox(
   castShadow = true,
   receiveShadow = true
 ) {
-  const geo = new THREE.BoxGeometry(w, h, d);
-  const mesh = new THREE.Mesh(geo, mat);
+  const mesh = new THREE.Mesh(geometryFor(parent, 'box', () => new THREE.BoxGeometry(1, 1, 1)), mat);
+  mesh.scale.set(w, h, d);
   mesh.position.set(x, y, z);
   mesh.castShadow = castShadow;
   mesh.receiveShadow = receiveShadow;
@@ -54,8 +93,10 @@ function addCyl(
   rotX = 0,
   rotZ = 0
 ) {
-  const geo = new THREE.CylinderGeometry(rt, rb, h, seg);
-  const mesh = new THREE.Mesh(geo, mat);
+  const taper = Number((rt / rb).toFixed(6));
+  const key = 'cylinder-' + seg + '-' + taper;
+  const mesh = new THREE.Mesh(geometryFor(parent, key, () => new THREE.CylinderGeometry(taper, 1, 1, seg)), mat);
+  mesh.scale.set(rb, h, rb);
   mesh.position.set(x, y, z);
   mesh.rotation.set(rotX, 0, rotZ);
   mesh.castShadow = true;
@@ -64,9 +105,10 @@ function addCyl(
   return mesh;
 }
 
-function buildOrganicTree(parent: any, x: number, z: number, scale: number, mats: ResidenceMaterialLibrary, warmTint = false) {
+function buildOrganicTree(parent: any, x: number, z: number, scale: number, mats: ResidenceMaterialLibrary, warmTint: boolean, isMobile: boolean) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
+  parent.add(g);
   // Tapered trunk + primary branches
   addCyl(g, 0.14 * scale, 0.24 * scale, 2.5 * scale, 0, 1.25 * scale, 0, mats.bark, 8);
   addCyl(g, 0.06 * scale, 0.11 * scale, 1.3 * scale, 0.35 * scale, 2.3 * scale, 0.1 * scale, mats.bark, 6, 0, -0.52);
@@ -83,15 +125,50 @@ function buildOrganicTree(parent: any, x: number, z: number, scale: number, mats
     [0.55, 3.55, 0.35, 0.95],
   ];
   for (const [px, py, pz, r] of puffs) {
-    const geo = new THREE.IcosahedronGeometry(r * scale, 2);
+    const detail = isMobile ? 1 : 2;
+    const geo = geometryFor(g, 'foliage-' + detail, () => new THREE.IcosahedronGeometry(1, detail));
     const m = new THREE.Mesh(geo, leafMat);
     m.position.set(px * scale, py * scale, pz * scale);
-    m.scale.set(1.15, 0.78, 1.08);
+    m.scale.set(1.15, 0.78, 1.08).multiplyScalar(r * scale);
     m.castShadow = true;
     m.receiveShadow = true;
     g.add(m);
   }
-  parent.add(g);
+}
+
+function hipRoof(width: number, depth: number, rise: number) {
+  const x = width / 2;
+  const z = depth / 2;
+  const ridge = Math.max(0.1, x - z);
+  const frontLeft = [-x, 0, z];
+  const frontRight = [x, 0, z];
+  const backLeft = [-x, 0, -z];
+  const backRight = [x, 0, -z];
+  const ridgeLeft = [-ridge, rise, 0];
+  const ridgeRight = [ridge, rise, 0];
+  const positions = [
+    frontLeft, frontRight, ridgeRight, frontLeft, ridgeRight, ridgeLeft,
+    backRight, backLeft, ridgeLeft, backRight, ridgeLeft, ridgeRight,
+    backLeft, frontLeft, ridgeLeft, frontRight, backRight, ridgeRight,
+  ].flat();
+  const uvs = [
+    0, 0, 1, 0, .84, 1, 0, 0, .84, 1, .16, 1,
+    0, 0, 1, 0, .84, 1, 0, 0, .84, 1, .16, 1,
+    0, 0, 1, 0, .5, 1, 0, 0, 1, 0, .5, 1,
+  ];
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(uvs), 2));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function addSteelHeader(parent: any, span: number, depth: number, x: number, y: number, z: number, material: any) {
+  const flange = 0.05;
+  addBox(parent, span, depth - flange * 2, 0.065, x, y, z, material);
+  for (const sign of [-1, 1]) {
+    addBox(parent, span, flange, 0.22, x, y + sign * (depth - flange) / 2, z, material);
+  }
 }
 
 function createSkyDome() {
@@ -102,7 +179,7 @@ function createSkyDome() {
     uniforms: {
       uTopColor: { value: new THREE.Color("#0c1829") },
       uMidColor: { value: new THREE.Color("#293d5c") },
-      uHorizonColor: { value: new THREE.Color("#e89a56") },
+      uHorizonColor: { value: new THREE.Color("#efac79") },
       uSunDir: { value: new THREE.Vector3(-0.68, 0.22, 0.7).normalize() },
     },
     vertexShader: `
@@ -121,12 +198,14 @@ function createSkyDome() {
       varying vec3 vWorldDir;
       void main() {
         float h = clamp(vWorldDir.y, -0.15, 1.0);
-        vec3 col = mix(uHorizonColor, uMidColor, smoothstep(-0.02, 0.24, h));
+        vec3 col = mix(uHorizonColor, uMidColor, smoothstep(-0.10, 0.30, h));
         col = mix(col, uTopColor, smoothstep(0.18, 0.72, h));
         float sunDot = max(dot(normalize(vWorldDir), uSunDir), 0.0);
         col += vec3(1.0, 0.76, 0.45) * pow(sunDot, 14.0) * 0.55;
         col += vec3(1.0, 0.92, 0.78) * pow(sunDot, 160.0) * 0.85;
         gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }
     `,
   });
@@ -251,6 +330,7 @@ export function buildWichitaResidence(
   pixelRatio: number
 ): BuiltWichitaResidence {
   const root = new THREE.Group();
+  geometryLibraries.set(root, new Map());
   root.name = "TheWichitaResidence";
 
   const assemblies: Record<AssemblyId, any> = {
@@ -290,10 +370,10 @@ export function buildWichitaResidence(
   // Rear terrace & reflecting water court
   addBox(site, 11.0, 0.22, 4.4, -2.0, 0.02, -7.2, mats.paver, false, true);
   // Organic multi-canopy Midwest trees
-  buildOrganicTree(site, -14.2, 5.8, 1.35, mats, false);
-  buildOrganicTree(site, -13.0, -6.5, 1.5, mats, true);
-  buildOrganicTree(site, 16.0, -4.5, 1.25, mats, false);
-  buildOrganicTree(site, 15.2, 7.6, 1.05, mats, true);
+  buildOrganicTree(site, -14.2, 5.8, 1.35, mats, false, isMobile);
+  buildOrganicTree(site, -13.0, -6.5, 1.5, mats, true, isMobile);
+  buildOrganicTree(site, 16.0, -4.5, 1.25, mats, false, isMobile);
+  buildOrganicTree(site, 15.2, 7.6, 1.05, mats, true, isMobile);
   // Ornamental prairie grass & landscape uplights
   for (let i = 0; i < 8; i++) {
     const gx = -11.5 + i * 1.1;
@@ -355,7 +435,7 @@ export function buildWichitaResidence(
     addBox(frm, 12.6, 0.24, 0.12, -2.0, 0.05, z, mats.framingWood);
   }
   // Primary steel I-beam spanning double-height great room
-  addBox(frm, 12.8, 0.34, 0.22, -2.0, 3.52, 0.2, mats.steelBeam);
+  addSteelHeader(frm, 12.8, 0.34, -2.0, 3.52, 0.2, mats.steelBeam);
   addBox(frm, 0.22, 3.55, 0.22, -8.2, 1.78, 0.2, mats.steelBeam);
   addBox(frm, 0.22, 3.55, 0.22, 4.2, 1.78, 0.2, mats.steelBeam);
   // Perimeter wall timber studs (main level)
@@ -373,7 +453,7 @@ export function buildWichitaResidence(
   addBox(frm, 10.2, 0.18, 0.18, -2.5, 6.45, -4.4, mats.framingWood);
   addBox(frm, 10.2, 0.18, 0.18, -2.5, 6.45, 3.3, mats.framingWood);
   // Garage steel header over 3 bays
-  addBox(frm, 7.9, 0.32, 0.22, 8.3, 2.85, 3.55, mats.steelBeam);
+  addSteelHeader(frm, 7.9, 0.32, 8.3, 2.85, 3.55, mats.steelBeam);
 
   // =========================================================================
   // 5. ELECTRICAL & PLUMBING SYSTEMS (MEP — Copper, PEX, PVC DWV, Conduit)
@@ -534,13 +614,17 @@ export function buildWichitaResidence(
   const heroLimestonePanel = new THREE.Mesh(heroGeo, mats.limestoneHero);
   heroLimestonePanel.name = "heroLimestonePanel";
   heroLimestonePanel.position.set(2.2, 1.92, 5.18);
+  heroLimestonePanel.renderOrder = 3;
   heroLimestonePanel.castShadow = true;
   heroLimestonePanel.receiveShadow = true;
-  // Subtle bronze architectural edge reveal on hero panel
-  const trim = new THREE.Mesh(new THREE.BoxGeometry(2.41, 3.51, 0.14), mats.blackSteel);
+  // Dark steel edge reveal, dissolved with its own material.
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(2.41, 3.51, 0.14), mats.heroTrim);
+  trim.renderOrder = 2;
   trim.position.set(0, 0, -0.09);
   heroLimestonePanel.add(trim);
   root.add(heroLimestonePanel);
+
+  for (const assembly of Object.values(assemblies)) batchAssembly(assembly);
 
   const heroPanelHomePos = heroLimestonePanel.position.clone();
   const heroPanelHomeQuat = heroLimestonePanel.quaternion.clone();
@@ -557,11 +641,9 @@ export function buildWichitaResidence(
   addBox(roof, 13.4, 0.24, 10.6, -2.5, 6.58, -0.6, mats.cedarSoffit);
   addBox(roof, 13.8, 0.24, 11.0, -2.5, 6.82, -0.6, mats.blackSteel);
   // Low-slope prairie hipped roof pyramid cap (authentic Midwest prairie silhouette)
-  const upperHipGeo = new THREE.ConeGeometry(8.9, 1.55, 4);
+  const upperHipGeo = hipRoof(13.76, 10.96, 1.48);
   const upperHip = new THREE.Mesh(upperHipGeo, mats.roofMetal);
-  upperHip.position.set(-2.5, 7.68, -0.6);
-  upperHip.rotation.y = Math.PI / 4;
-  upperHip.scale.set(1.12, 1.0, 0.88);
+  upperHip.position.set(-2.5, 6.936, -0.6);
   upperHip.castShadow = true;
   upperHip.receiveShadow = true;
   roof.add(upperHip);
@@ -569,11 +651,9 @@ export function buildWichitaResidence(
   // 3-Car Garage wing prairie roof with warm cedar overhang
   addBox(roof, 9.8, 0.22, 10.4, 8.5, 3.48, -0.35, mats.cedarSoffit);
   addBox(roof, 10.2, 0.22, 10.8, 8.5, 3.7, -0.35, mats.blackSteel);
-  const garHipGeo = new THREE.ConeGeometry(6.8, 1.15, 4);
+  const garHipGeo = hipRoof(10.16, 10.76, 1.06);
   const garHip = new THREE.Mesh(garHipGeo, mats.roofMetal);
-  garHip.position.set(8.5, 4.35, -0.35);
-  garHip.rotation.y = Math.PI / 4;
-  garHip.scale.set(1.02, 1.0, 1.08);
+  garHip.position.set(8.5, 3.806, -0.35);
   garHip.castShadow = true;
   garHip.receiveShadow = true;
   roof.add(garHip);
@@ -606,9 +686,12 @@ export function buildWichitaResidence(
     interiorLights,
     skyDome,
     dispose() {
+      const geometries = new Set(geometryLibraries.get(root)?.values());
       root.traverse((obj: any) => {
-        if (obj.geometry && typeof obj.geometry.dispose === "function") obj.geometry.dispose();
+        if (obj.isInstancedMesh) obj.dispose();
+        if (obj.geometry) geometries.add(obj.geometry);
       });
+      geometries.forEach((geometry) => geometry.dispose());
       skyDome.geometry.dispose();
       skyDome.material.dispose();
       bangPoints.geometry.dispose();

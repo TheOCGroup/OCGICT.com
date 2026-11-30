@@ -1009,6 +1009,7 @@ export function GExperience({ embedded = false, active = true }: { embedded?: bo
                 <button type="button" onClick={stopVoice} className="hover:text-white">Stop voice</button>
               )}
               <button type="button" onClick={openLeadCard} className="text-sky-300 hover:text-sky-100">Have OCG contact me</button>
+              <a href="mailto:theocgroupict@gmail.com" className="text-sky-300 hover:text-sky-100">Email The OC Group</a>
             </div>
           </div>
           <p className="mt-1 px-1 text-[10px] text-slate-500">{realtimeAvailable ? "Realtime voice — talk naturally, interrupt anytime." : kokoroAvailable ? "OCG voice (preview) — our own voice, still being tested. Text chat is fully available." : browserVoiceOn ? "OCG voice runs on your device — the first use downloads the voice model once. Text chat is fully available." : "Basic browser voice — text chat is fully available."}</p>
@@ -1026,12 +1027,12 @@ export function GExperience({ embedded = false, active = true }: { embedded?: bo
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-widest text-blue-300">
             <Bot size={15} /> G — OCG Investment Intelligence
           </div>
-          <h2 className="mt-3 text-3xl md:text-5xl font-extrabold text-white tracking-tight leading-[1.05]">
+          <h1 className="mt-3 text-3xl md:text-5xl font-extrabold text-white tracking-tight leading-[1.05]">
             Meet G.<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-200">
               Your guide to what comes next.
             </span>
-          </h2>
+          </h1>
           <p className="mt-4 text-sm md:text-base text-slate-400 leading-relaxed">
             Ask G about selling, investing, renovations, financing coordination, or how The OC Group works. Get practical guidance, explore options, and find the right next step.
           </p>
@@ -1191,6 +1192,7 @@ export function GExperience({ embedded = false, active = true }: { embedded?: bo
               />
               <button
                 type="submit"
+                aria-label="Send message"
                 disabled={!inputVal.trim()}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-40 transition-all shadow-md shadow-blue-950"
               >

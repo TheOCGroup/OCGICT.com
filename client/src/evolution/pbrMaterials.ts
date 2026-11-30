@@ -3,6 +3,7 @@ import * as THREE from "@/vendor/three.module.min.js";
 export interface ResidenceMaterialLibrary {
   limestone: any;
   limestoneHero: any;
+  heroTrim: any;
   cedar: any;
   cedarSoffit: any;
   roofMetal: any;
@@ -307,6 +308,7 @@ export function createResidenceMaterials(renderer: any): ResidenceMaterialLibrar
       emissive: new THREE.Color("#2a2015"),
       emissiveIntensity: 0.0,
       transparent: true,
+      depthWrite: false,
       opacity: 1,
     }),
     cedar: new THREE.MeshStandardMaterial({
@@ -351,6 +353,13 @@ export function createResidenceMaterials(renderer: any): ResidenceMaterialLibrar
       color: new THREE.Color("#181d24"),
       roughness: 0.34,
       metalness: 0.78,
+    }),
+    heroTrim: new THREE.MeshStandardMaterial({
+      color: "#181d24",
+      metalness: 0.78,
+      roughness: 0.34,
+      transparent: true,
+      depthWrite: false,
     }),
     glass: new THREE.MeshPhysicalMaterial({
       color: new THREE.Color("#9ec5de"),

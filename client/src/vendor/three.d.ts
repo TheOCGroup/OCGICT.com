@@ -18,6 +18,8 @@ declare module "@/vendor/three.module.min.js" {
   export const Clock: any;
   export const Group: any;
   export const Mesh: any;
+  export const InstancedMesh: any;
+  export const Matrix4: any;
   export const Points: any;
   export const BoxGeometry: any;
   export const CylinderGeometry: any;

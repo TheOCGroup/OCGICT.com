@@ -8,6 +8,7 @@
    Deal submissions and listing inquiries post to the site's
    Firestore lead intake; success is shown only on a confirmed OK.
    ============================================================ */
+import { submitLead } from "@/lib/leadIntake";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 
@@ -104,13 +105,8 @@ export default function Marketplace() {
     fields.set("listing_address", `${inquiryListing.address}, ${inquiryListing.city}, ${inquiryListing.state} ${inquiryListing.zip}`);
     if (inquiryListing.id) fields.set("listing_id", String(inquiryListing.id));
     try {
-      const res = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: fields.toString(),
-      });
-      if (!res.ok) throw new Error(`Submission failed (${res.status})`);
-      toast.success("Inquiry submitted! We'll be in touch within 24 hours.");
+      await submitLead(fields);
+      toast.success("Your inquiry was recorded for review.");
       setInquiryListing(null);
     } catch {
       toast.error("Inquiry could not be recorded — please try again or contact us directly.");
@@ -125,13 +121,8 @@ export default function Marketplace() {
     const fields = new URLSearchParams({ "form-name": "ocg-marketplace-deal" });
     new FormData(e.currentTarget as HTMLFormElement).forEach((v, k) => fields.set(k, String(v)));
     try {
-      const res = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: fields.toString(),
-      });
-      if (!res.ok) throw new Error(`Submission failed (${res.status})`);
-      toast.success("Deal submitted for review! We'll evaluate and respond within 48 hours.");
+      await submitLead(fields);
+      toast.success("Your deal was recorded for review.");
       setShowSubmitForm(false);
     } catch {
       toast.error("Submission failed — please try again or contact us directly.");

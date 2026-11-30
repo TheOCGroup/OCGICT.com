@@ -31,7 +31,7 @@ export const ASSEMBLIES: AssemblyMeta[] = [
   { id: "furnishings", label: "Furnishings & Cabinetry", shortLabel: "Furnishings", category: "Interior", explodedOffset: [0, 0.25, 1.35], explodedRot: [0, 0, 0] },
   { id: "basement", label: "Finished Basement", shortLabel: "Basement", category: "Substructure", explodedOffset: [0, -2.1, 0], explodedRot: [0, 0, 0] },
   { id: "foundation", label: "Concrete Foundation & Footings", shortLabel: "Foundation", category: "Substructure", explodedOffset: [0, -4.4, 0], explodedRot: [0, 0, 0] },
-  { id: "landscaping", label: "Landscaping & Exterior Lighting", shortLabel: "Landscaping", category: "Site", explodedOffset: [0, -1.1, 0], explodedRot: [0, 0, 0] },
+  { id: "landscaping", label: "Landscaping & Exterior Lighting", shortLabel: "Landscaping", category: "Site", explodedOffset: [0, -8.15, 0], explodedRot: [0, 0, 0] },
 ];
 
 export interface StageDescriptor {
@@ -51,7 +51,7 @@ export const EVOLUTION_STAGES: StageDescriptor[] = [
     end: 0.12,
     kicker: "STAGE 01 · GOLDEN HOUR ARRIVAL",
     title: "The Wichita Residence",
-    subtitle: "4,200 sq ft contemporary Kansas prairie-style architecture — Kansas limestone, natural cedar, architectural glass, 5 bed, 4.5 bath, 3-car garage.",
+    subtitle: "An illustrative 4,200 sq ft prairie home in Kansas limestone, cedar and glass. Five bedrooms, four-and-a-half baths and a three-car garage.",
     focusLayers: ["roofing", "cladding", "glazing", "landscaping"],
   },
   {
@@ -87,7 +87,7 @@ export const EVOLUTION_STAGES: StageDescriptor[] = [
     end: 0.68,
     kicker: "STAGE 05 · BELOW-GRADE INTELLIGENCE",
     title: "Finished Basement & Concrete Footings",
-    subtitle: "Full orbital sweep exposes the finished lower-level lounge, guest suite, poured foundation walls, and strip footings below grade.",
+    subtitle: "The landscape drops away to reveal the lower-level lounge, guest suite, poured concrete walls and strip footings.",
     focusLayers: ["basement", "foundation", "hvac"],
   },
   {
@@ -154,7 +154,7 @@ export interface ChoreographyState {
   interiorGlow: number;
 }
 
-export function evaluateChoreography(rawProgress: number, isMobile: boolean): ChoreographyState {
+export function evaluateChoreography(rawProgress: number, isMobile: boolean, state?: ChoreographyState): ChoreographyState {
   const p = clamp01(rawProgress);
 
   let stage = EVOLUTION_STAGES[EVOLUTION_STAGES.length - 1];
@@ -166,7 +166,7 @@ export function evaluateChoreography(rawProgress: number, isMobile: boolean): Ch
   }
 
   // Camera orbital choreography (deterministic, continuous, reversible)
-  const distScale = isMobile ? 1.38 : 1.0;
+  const distScale = isMobile ? lerp(1.69, 1.48, smoothstep(0.18, 0.65, p)) : 1;
 
   // Stage 1: Approach from front-left golden hour angle
   // Stage 2: Smooth 65° orbital reconnaissance to front-right
@@ -177,14 +177,14 @@ export function evaluateChoreography(rawProgress: number, isMobile: boolean): Ch
   let angle = lerp(-0.52, -0.34, smoothstep(0.0, 0.12, p));
   angle = lerp(angle, 0.62, smoothstep(0.12, 0.26, p));
   angle = lerp(angle, 1.38, smoothstep(0.26, 0.48, p));
-  angle = lerp(angle, 2.55, smoothstep(0.48, 0.66, p));
-  angle = lerp(angle, 0.42, smoothstep(0.66, 0.8, p));
+  angle = lerp(angle, 2.18, smoothstep(0.48, 0.60, p));
+  angle = lerp(angle, 0.54, smoothstep(0.60, 0.79, p));
   angle = lerp(angle, 0.24, smoothstep(0.8, 0.9, p));
 
   let radius = lerp(34.0, 26.5, smoothstep(0.0, 0.12, p));
   radius = lerp(radius, 25.0, smoothstep(0.12, 0.26, p));
   radius = lerp(radius, 30.5, smoothstep(0.26, 0.54, p));
-  radius = lerp(radius, 33.5, smoothstep(0.54, 0.78, p));
+  radius = lerp(radius, 45.5, smoothstep(0.47, 0.72, p));
   radius = lerp(radius, 27.0, smoothstep(0.78, 0.89, p));
   radius *= distScale;
 
@@ -192,21 +192,21 @@ export function evaluateChoreography(rawProgress: number, isMobile: boolean): Ch
   height = lerp(height, 8.8, smoothstep(0.12, 0.34, p));
   height = lerp(height, 12.2, smoothstep(0.34, 0.52, p));
   height = lerp(height, 5.2, smoothstep(0.52, 0.66, p));
-  height = lerp(height, 13.8, smoothstep(0.66, 0.8, p));
+  height = lerp(height, 15.6, smoothstep(0.60, 0.74, p));
   height = lerp(height, 7.6, smoothstep(0.8, 0.89, p));
 
   let targetY = lerp(2.6, 2.8, smoothstep(0.0, 0.24, p));
   targetY = lerp(targetY, 3.8, smoothstep(0.24, 0.48, p));
   targetY = lerp(targetY, -0.6, smoothstep(0.48, 0.66, p));
-  targetY = lerp(targetY, 1.8, smoothstep(0.66, 0.8, p));
+  targetY = lerp(targetY, 4.05, smoothstep(0.60, 0.74, p));
   targetY = lerp(targetY, 2.5, smoothstep(0.8, 0.9, p));
 
-  const cameraPos: [number, number, number] = [
-    Math.sin(angle) * radius,
-    height,
-    Math.cos(angle) * radius,
-  ];
-  const cameraTarget: [number, number, number] = [0, isMobile ? targetY - 1.55 : targetY, 0];
+  const cameraPos = state?.cameraPos ?? [0, 0, 0];
+  cameraPos[0] = Math.sin(angle) * radius;
+  cameraPos[1] = height;
+  cameraPos[2] = Math.cos(angle) * radius;
+  const cameraTarget = state?.cameraTarget ?? [0, 0, 0];
+  cameraTarget[1] = isMobile ? targetY - 2.85 : targetY;
   const cameraFov = isMobile ? 48 : 38;
 
   // Progressive assembly separation factors (0 = assembled, 1 = exploded symphony)
@@ -220,21 +220,20 @@ export function evaluateChoreography(rawProgress: number, isMobile: boolean): Ch
   const furnishSep = smoothstep(0.46, 0.6, p);
   const basementSep = smoothstep(0.54, 0.68, p);
   const foundationSep = smoothstep(0.56, 0.7, p);
-  const landscapeDrop = smoothstep(0.52, 0.68, p);
+  const landscapeDrop = smoothstep(0.47, 0.64, p);
 
-  const assemblyFactors: Record<AssemblyId, number> = {
-    roofing: roofLift,
-    cladding: claddingSep,
-    glazing: glazingSep,
-    framing: framingSep,
-    mep: mepSep,
-    hvac: hvacSep,
-    interiors: interiorSep,
-    furnishings: furnishSep,
-    basement: basementSep,
-    foundation: foundationSep,
-    landscaping: landscapeDrop,
-  };
+  const assemblyFactors = state?.assemblyFactors ?? {} as Record<AssemblyId, number>;
+  assemblyFactors.roofing = roofLift;
+  assemblyFactors.cladding = claddingSep;
+  assemblyFactors.glazing = glazingSep;
+  assemblyFactors.framing = framingSep;
+  assemblyFactors.mep = mepSep;
+  assemblyFactors.hvac = hvacSep;
+  assemblyFactors.interiors = interiorSep;
+  assemblyFactors.furnishings = furnishSep;
+  assemblyFactors.basement = basementSep;
+  assemblyFactors.foundation = foundationSep;
+  assemblyFactors.landscaping = landscapeDrop;
 
   // Stage 7: Hero limestone panel detaches and accelerates toward camera
   const heroPanelPull = smoothstep(0.79, 0.895, p);
@@ -248,6 +247,17 @@ export function evaluateChoreography(rawProgress: number, isMobile: boolean): Ch
 
   // Warm interior illumination rises as exterior separates
   const interiorGlow = lerp(1.15, 2.35, smoothstep(0.24, 0.55, p));
+
+  if (state) {
+    state.stage = stage;
+    state.cameraFov = cameraFov;
+    state.heroPanelPull = heroPanelPull;
+    state.heroPanelOpacity = heroPanelOpacity;
+    state.bangProgress = bangProgress;
+    state.sceneRevealFade = sceneRevealFade;
+    state.interiorGlow = interiorGlow;
+    return state;
+  }
 
   return {
     stage,

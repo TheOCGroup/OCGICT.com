@@ -1,0 +1,62 @@
+{
+  "golden-hour": {
+    "source": "FOUNDER_REVIEW_SCREENSHOTS/directive-012a/refined/a-golden-hour-012h.png",
+    "sourceSha256": "1633ecff52e5be84153d3ec5ed4eeb0ae1cadea9715b98d366c0f8807fb62380",
+    "publishedPath": "client/public/images/hero/wichita/golden-hour.webp",
+    "webpSha256": "b503c14954a0d1b76da5b88479098c7aeaeff92ab3981dea0378b5e866a2f20e",
+    "bytes": 55918,
+    "size": [
+      1200,
+      750
+    ],
+    "lineage": "OCG Project Evolution, Directive 012-A/012-H native Wichita concept render"
+  },
+  "great-room": {
+    "source": "FOUNDER_REVIEW_SCREENSHOTS/directive-012a/refined/b-great-room.png",
+    "sourceSha256": "95d4d9f776cb45539e481a0684e198c73cd3f059f58c7e69d47a02101de6414d",
+    "publishedPath": "client/public/images/hero/wichita/great-room.webp",
+    "webpSha256": "c5251a068ac4abace50ae81999bc7c3b35ac9c28690273a96a2f6be2f9ca86e4",
+    "bytes": 33684,
+    "size": [
+      1200,
+      750
+    ],
+    "lineage": "OCG Project Evolution, Directive 012-A/012-H native Wichita concept render"
+  },
+  "limestone": {
+    "source": "FOUNDER_REVIEW_SCREENSHOTS/directive-012a/c-limestone.png",
+    "sourceSha256": "2a10a00b2be1478b45e0de3535a1615c4b91f713e95ba47d233f1901e1053e80",
+    "publishedPath": "client/public/images/hero/wichita/limestone.webp",
+    "webpSha256": "818d34594df62df3f82274b7695a1ab299854ea151b3e99c34158ca2487669c3",
+    "bytes": 21924,
+    "size": [
+      1200,
+      750
+    ],
+    "lineage": "OCG Project Evolution, Directive 012-A/012-H native Wichita concept render"
+  },
+  "exploded": {
+    "source": "FOUNDER_REVIEW_SCREENSHOTS/directive-012a/d-exploded.png",
+    "sourceSha256": "37456a173fd4a11ae48f01432fcbdedd9de0bf50483df41960cddff6c29c6777",
+    "publishedPath": "client/public/images/hero/wichita/exploded.webp",
+    "webpSha256": "e0d9e1c7bff0ec278e00ccafd4ac12c22499d5628f6dde064bbe7f7519a360fa",
+    "bytes": 31124,
+    "size": [
+      1200,
+      750
+    ],
+    "lineage": "OCG Project Evolution, Directive 012-A/012-H native Wichita concept render"
+  },
+  "reconstructed": {
+    "source": "FOUNDER_REVIEW_SCREENSHOTS/directive-012a/e-reconstructed.png",
+    "sourceSha256": "8de576b219e9c5113611eaa0871deb001a97bc7e9e8538d6d214ef4f65ff6741",
+    "publishedPath": "client/public/images/hero/wichita/reconstructed.webp",
+    "webpSha256": "1d4811ae048dd5e585c65667ae5841e5c1479aee3465aa390917c557cc06bb22",
+    "bytes": 42682,
+    "size": [
+      1200,
+      750
+    ],
+    "lineage": "OCG Project Evolution, Directive 012-A/012-H native Wichita concept render"
+  }
+}

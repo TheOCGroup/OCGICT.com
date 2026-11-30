@@ -4,6 +4,7 @@
    Lender partner application form
    ============================================================ */
 import { useState } from "react";
+import { submitLead } from "@/lib/leadIntake";
 import { Link } from "wouter";
 
 
@@ -125,10 +126,31 @@ const lenderBenefits = [
 export default function LenderNetwork() {
   const [showPartnerForm, setShowPartnerForm] = useState(false);
 
-  const handlePartnerSubmit = (e: React.FormEvent) => {
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
+
+  const handlePartnerSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    toast.success("Lender partner application submitted! We'll be in touch within 48 hours.");
-    setShowPartnerForm(false);
+    if (sending) return;
+    const data = new FormData(e.currentTarget);
+    const fields = new URLSearchParams({ "form-name": "ocg-contact", role: "capital" });
+    for (const field of ["name", "email", "phone", "message", "bot-field"]) {
+      fields.set(field, String(data.get(field) ?? "").trim());
+    }
+    const details = Object.fromEntries(["company", "lenderType", "minAmount", "maxAmount"]
+      .map(field => [field, String(data.get(field) ?? "").trim()]));
+    fields.set("details", JSON.stringify(details));
+    setSending(true);
+    setSubmitError(false);
+    try {
+      await submitLead(fields);
+      toast.success("Your lending partner application was recorded for review.");
+      setShowPartnerForm(false);
+    } catch {
+      setSubmitError(true);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -303,6 +325,8 @@ export default function LenderNetwork() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
           <div className="bg-[#141414] border border-white/10 rounded-sm w-full max-w-lg p-8 relative my-8">
             <button
+              type="button"
+              aria-label="Close lending partner application"
               onClick={() => setShowPartnerForm(false)}
               className="absolute top-4 right-4 text-white/40 hover:text-white transition-colors"
             >
@@ -316,27 +340,29 @@ export default function LenderNetwork() {
               <p className="text-white/40 text-sm mt-1">Tell us about your lending program and we'll evaluate the fit.</p>
             </div>
             <form onSubmit={handlePartnerSubmit} className="flex flex-col gap-4">
+              <input type="hidden" name="bot-field" value="" />
+              {submitError && <p role="alert" className="text-sm text-amber-300">We couldn't confirm receipt. Try again or <a href="mailto:theocgroupict@gmail.com" className="underline">email OCG</a>.</p>}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-white/50 text-xs mb-1.5 block">Name *</label>
-                  <input required className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="Your name" />
+                  <label htmlFor="lender-name" className="text-white/50 text-xs mb-1.5 block">Name *</label>
+                  <input id="lender-name" name="name" maxLength={180} required className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="Your name" />
                 </div>
                 <div>
-                  <label className="text-white/50 text-xs mb-1.5 block">Company *</label>
-                  <input required className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="Lending Co." />
+                  <label htmlFor="lender-company" className="text-white/50 text-xs mb-1.5 block">Company *</label>
+                  <input id="lender-company" name="company" maxLength={200} required className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="Lending Co." />
                 </div>
               </div>
               <div>
-                <label className="text-white/50 text-xs mb-1.5 block">Email *</label>
-                <input required type="email" className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="lender@company.com" />
+                <label htmlFor="lender-email" className="text-white/50 text-xs mb-1.5 block">Email *</label>
+                <input id="lender-email" name="email" maxLength={254} required type="email" className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="lender@company.com" />
               </div>
               <div>
-                <label className="text-white/50 text-xs mb-1.5 block">Phone *</label>
-                <input required type="tel" className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="720.620.9929" />
+                <label htmlFor="lender-phone" className="text-white/50 text-xs mb-1.5 block">Phone *</label>
+                <input id="lender-phone" name="phone" maxLength={60} required type="tel" className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="720.620.9929" />
               </div>
               <div>
-                <label className="text-white/50 text-xs mb-1.5 block">Lender Type *</label>
-                <select required className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#3B3BFF]/50 transition-colors">
+                <label htmlFor="lender-lenderType" className="text-white/50 text-xs mb-1.5 block">Lender Type *</label>
+                <select id="lender-lenderType" name="lenderType" required className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white focus:outline-none focus:border-[#3B3BFF]/50 transition-colors">
                   <option value="">Select type</option>
                   <option value="private">Private Lender</option>
                   <option value="hard-money">Hard Money Lender</option>
@@ -347,20 +373,20 @@ export default function LenderNetwork() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-white/50 text-xs mb-1.5 block">Min Loan Amount</label>
-                  <input type="text" className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="$50,000" />
+                  <label htmlFor="lender-minAmount" className="text-white/50 text-xs mb-1.5 block">Min Loan Amount</label>
+                  <input id="lender-minAmount" name="minAmount" maxLength={60} type="text" className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="$50,000" />
                 </div>
                 <div>
-                  <label className="text-white/50 text-xs mb-1.5 block">Max Loan Amount</label>
-                  <input type="text" className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="$1,000,000" />
+                  <label htmlFor="lender-maxAmount" className="text-white/50 text-xs mb-1.5 block">Max Loan Amount</label>
+                  <input id="lender-maxAmount" name="maxAmount" maxLength={60} type="text" className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors" placeholder="$1,000,000" />
                 </div>
               </div>
               <div>
-                <label className="text-white/50 text-xs mb-1.5 block">Lending Programs / Notes</label>
-                <textarea rows={3} className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors resize-none" placeholder="Describe your lending programs, geographic focus, and any other relevant details..." />
+                <label htmlFor="lender-message" className="text-white/50 text-xs mb-1.5 block">Lending Programs / Notes</label>
+                <textarea id="lender-message" name="message" maxLength={3500} rows={3} className="w-full bg-white/5 border border-white/10 rounded-sm px-4 py-2.5 text-sm text-white placeholder-white/25 focus:outline-none focus:border-[#3B3BFF]/50 transition-colors resize-none" placeholder="Describe your lending programs, geographic focus, and any other relevant details..." />
               </div>
-              <button type="submit" className="btn-gold justify-center mt-2">
-                Submit Application <Send size={15} />
+              <button type="submit" disabled={sending} className="btn-gold justify-center mt-2">
+                {sending ? "Sending application…" : "Submit Application"} <Send size={15} />
               </button>
             </form>
           </div>
