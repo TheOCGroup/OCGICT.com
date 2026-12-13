@@ -31,7 +31,7 @@ const reveal = {
 export function Home() {
   const handshakeCandidate = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('handshake') === '1';
   return (
-    <div className="flex min-h-screen flex-col bg-[#070A0F] text-slate-100 selection:bg-blue-600 selection:text-white">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#070A0F] text-slate-100 selection:bg-blue-600 selection:text-white">
       {handshakeCandidate ? <PartnershipHandshakeHero /> : <EditorialHero />}
       <ProjectEvolutionHero />
       <section id="ocg-ict-overview" tabIndex={-1} className="scroll-mt-20 relative flex min-h-[84vh] items-center justify-center overflow-hidden border-b border-slate-800">

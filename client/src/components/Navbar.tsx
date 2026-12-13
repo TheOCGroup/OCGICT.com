@@ -18,8 +18,8 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#060b13]/84 backdrop-blur-2xl transition-all">
-      <div className="container flex h-20 items-center justify-between gap-6">
-        <Link href="/" className="flex items-center gap-3.5 group" aria-label="OCG home"><OCGWordmark size="md" showDescriptor={true} /></Link>
+      <div className="container flex h-20 items-center justify-between gap-3 lg:gap-6">
+        <Link href="/" className="flex min-w-0 items-center gap-3.5 group" aria-label="OCG home"><OCGWordmark size="md" showDescriptor={true} className="max-w-full" /></Link>
 
         <nav className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
           {navLinks.map((link) => {
@@ -42,7 +42,7 @@ export default function Navbar() {
           </Link>
         </div>
 
-        <button className="lg:hidden flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 hover:text-white" onClick={() => setMobileOpen((v) => !v)} aria-label="Toggle navigation" aria-expanded={mobileOpen}>{mobileOpen ? <X size={20} /> : <Menu size={20} />}</button>
+        <button className="lg:hidden shrink-0 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 hover:text-white" onClick={() => setMobileOpen((v) => !v)} aria-label="Toggle navigation" aria-expanded={mobileOpen}>{mobileOpen ? <X size={20} /> : <Menu size={20} />}</button>
       </div>
 
       {mobileOpen && (
