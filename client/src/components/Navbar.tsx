@@ -21,7 +21,7 @@ export default function Navbar() {
       <div className="container flex h-20 items-center justify-between gap-3 lg:gap-6">
         <Link href="/" className="flex min-w-0 items-center gap-3.5 group" aria-label="OCG home"><OCGWordmark size="md" showDescriptor={true} className="max-w-full" /></Link>
 
-        <nav className="hidden lg:flex items-center gap-7" aria-label="Primary navigation">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-7 whitespace-nowrap" aria-label="Primary navigation">
           {navLinks.map((link) => {
             const isActive = location === link.href;
             return (
@@ -33,7 +33,7 @@ export default function Navbar() {
           })}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex shrink-0 items-center gap-3 whitespace-nowrap">
           <button onClick={openG} className="flex items-center gap-2 rounded-xl border border-amber-400/25 bg-amber-400/8 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-amber-200 transition-all hover:border-amber-300/50 hover:bg-amber-400/12">
             <Bot size={15} /> Talk to G
           </button>
