@@ -21,6 +21,7 @@ import { OriginStorySequence } from '@/components/OriginStorySequence';
 import { WichitaLandmarkRibbon } from '@/components/WichitaLandmarkRibbon';
 import { EditorialHero } from '@/components/EditorialHero';
 import { ProjectEvolutionHero } from '@/components/ProjectEvolutionHero';
+import { PartnershipHandshakeHero } from '@/components/PartnershipHandshakeHero';
 
 const reveal = {
   hidden: { opacity: 0, y: 28 },
@@ -28,9 +29,10 @@ const reveal = {
 };
 
 export function Home() {
+  const handshakeCandidate = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('handshake') === '1';
   return (
     <div className="flex min-h-screen flex-col bg-[#070A0F] text-slate-100 selection:bg-blue-600 selection:text-white">
-      <EditorialHero />
+      {handshakeCandidate ? <PartnershipHandshakeHero /> : <EditorialHero />}
       <ProjectEvolutionHero />
       <section id="ocg-ict-overview" tabIndex={-1} className="scroll-mt-20 relative flex min-h-[84vh] items-center justify-center overflow-hidden border-b border-slate-800">
         <motion.div
