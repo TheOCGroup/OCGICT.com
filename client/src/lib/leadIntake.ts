@@ -24,10 +24,16 @@ async function referenceFor(fields: URLSearchParams) {
   return { fingerprint, id };
 }
 
-export async function submitLead(fields: URLSearchParams): Promise<void> {
+export type LeadIntakeReceipt = {
+  reference: string;
+  receipt: "created" | "duplicate";
+};
+
+export async function submitLead(fields: URLSearchParams): Promise<LeadIntakeReceipt> {
   const body = new URLSearchParams(fields);
   const retry = body.has("reference") ? undefined : await referenceFor(body);
   if (retry) body.set("reference", retry.id);
+  const reference = body.get("reference") || "";
 
   const response = await fetch("/", {
     method: "POST",
@@ -42,4 +48,5 @@ export async function submitLead(fields: URLSearchParams): Promise<void> {
   if (retry && pendingReferences.get(retry.fingerprint)?.id === retry.id) {
     pendingReferences.delete(retry.fingerprint);
   }
+  return { reference, receipt };
 }

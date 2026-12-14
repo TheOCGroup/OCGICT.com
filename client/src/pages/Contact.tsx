@@ -42,6 +42,7 @@ export function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submittedReference, setSubmittedReference] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -53,9 +54,15 @@ export function Contact() {
       sessionStorage.removeItem("ocg:g-contact-handoff");
       const handoff = JSON.parse(raw);
       if (typeof handoff?.timestamp !== "number" || Date.now() - handoff.timestamp > 30 * 60 * 1000) return;
+      if (handoff.role === "investor" || handoff.role === "seller" || handoff.role === "capital") {
+        setRole(handoff.role);
+      }
       if (typeof handoff.summary === "string" && handoff.summary.trim()) {
         setFormData(previous => ({
           ...previous,
+          strategyInterest: typeof handoff.strategyInterest === "string" && handoff.strategyInterest.trim()
+            ? handoff.strategyInterest.trim()
+            : previous.strategyInterest,
           message: handoff.summary.slice(0, 2400),
         }));
       }
@@ -93,7 +100,8 @@ export function Contact() {
         details: JSON.stringify(details),
         "bot-field": String(new FormData(e.currentTarget as HTMLFormElement).get("bot-field") ?? ""),
       });
-      await submitLead(fields);
+      const receipt = await submitLead(fields);
+      setSubmittedReference(receipt.reference || null);
       setSubmitted(true);
     } catch {
       setSubmitError("We couldn't confirm the submission. Your information is still here. Please use the email option below.");
@@ -144,8 +152,13 @@ export function Contact() {
                   </div>
                   <h3 className="text-2xl font-bold text-white">Your request was recorded</h3>
                   <p className="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-                    Thank you, <strong className="text-white">{formData.name}</strong>. OCG will review your request.
+                    Thank you, <strong className="text-white">{formData.name}</strong>. OCG will review your request and follow up with a reviewed assessment. Preliminary estimates are illustrative and non-binding.
                   </p>
+                  {submittedReference && (
+                    <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-900/60 text-xs text-emerald-300 inline-block font-mono">
+                      Confirmation reference: {submittedReference}
+                    </div>
+                  )}
 
                   <button type="button" onClick={() => setSubmitted(false)} className="block mx-auto text-sm text-blue-300 underline">Return to the request form</button>
                   {briefAttached && (
