@@ -10,7 +10,13 @@
  * as the certified local build; when the server voice path fails,
  * GExperience falls back to that same certified behavior.
  */
-const PRODUCTION_HOSTS = new Set(["theocgroup.netlify.app", "ocgict.com", "www.ocgict.com"]);
+const PRODUCTION_HOSTS = new Set([
+  "theocgroup.netlify.app",
+  "ocgict.com",
+  "www.ocgict.com",
+  "ocg-website-staging-438680341626.us-central1.run.app",
+  "ocg-website-staging-rsazfnmlja-uc.a.run.app",
+]);
 
 export function pocFlagEnabled(): boolean {
   try {

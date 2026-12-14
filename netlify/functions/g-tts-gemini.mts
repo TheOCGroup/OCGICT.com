@@ -91,7 +91,9 @@ export default async function handler(request: Request, context?: { ip?: string;
         "X-OCG-Tts-Voice": voice,
       },
     });
-  } catch {
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "unknown";
+    console.error("[OCG-TTS-GEMINI] synthesis failed:", msg.replace(/AIza[0-9A-Za-z_-]+/g, "[REDACTED]"));
     return json(503, { error: "Server voice synthesis failed." });
   }
 }
