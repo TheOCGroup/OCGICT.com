@@ -772,10 +772,12 @@ export function GExperience({ embedded = false, active = true }: { embedded?: bo
       }
     }
     if (speechFailed && !audioStarted && full.trim()) {
-      // Server voice failed before any audio: the certified cascade
-      // speaks the reply instead, with its standard honest notice.
+      // Never silently fall back to robotic browser speech when approved
+      // Achird voice synthesis is unavailable; stay in honest text mode.
       player?.stop();
-      speakReply(full);
+      if (voiceSessionRef.current === session) {
+        setVoiceStatus("Natural voice (Achird) is temporarily unavailable — continuing in text mode");
+      }
     }
     return true;
   };
