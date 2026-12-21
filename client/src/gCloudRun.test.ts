@@ -207,6 +207,9 @@ describe('Cloud Run harness helpers', () => {
     expect(trustedClientIp(['10.0.0.1', '203.0.113.3'])).toBe('203.0.113.3');
     expect(trustedClientIp(undefined, '192.0.2.5')).toBe('192.0.2.5');
     expect(trustedClientIp(undefined, undefined)).toBe('unknown');
+    expect(trustedClientIp('198.51.100.2, invalid', '192.0.2.5')).toBe('192.0.2.5');
+    expect(trustedClientIp('::ffff:203.0.113.7')).toBe('203.0.113.7');
+    expect(trustedClientIp('2001:db8::5')).toBe('2001:db8::5');
     // A client-forged first entry never wins over the platform-appended last.
     expect(trustedClientIp('1.1.1.1, 203.0.113.44')).toBe('203.0.113.44');
   });

@@ -68,8 +68,8 @@ export default function OCGWordmark({
 
       {/* 4. Optional Real Estate Descriptor */}
       {showDescriptor && (
-        <span className="mt-2 text-[10px] sm:text-[11px] uppercase tracking-[0.26em] font-semibold text-blue-400 leading-tight">
-          Real Estate Investment + Acquisition
+        <span className="mt-1.5 max-w-full text-[8px] tracking-[0.12em] sm:mt-2 sm:text-[9px] sm:tracking-[0.16em] sm:whitespace-nowrap uppercase font-semibold text-blue-400 leading-tight">
+          Real Estate Investment · Acquisition · Consulting
         </span>
       )}
     </div>

@@ -49,7 +49,7 @@ const STRATEGIES: StrategyDetail[] = [
       { stage: '1. Acquire', desc: 'Acquire at strict 70% MAO ceiling from off-market sources.' },
       { stage: '2. Renovate', desc: 'Execute value-add architectural scope with licensed Wichita trades.' },
       { stage: '3. Resale', desc: 'Stage and market to design-conscious owner-occupant buyers.' },
-      { stage: '4. Capital Created', desc: 'Realize liquid net gain to replenish reserves and fund next deal.' }
+      { stage: '4. Capital Created', desc: 'Review actual net proceeds after sale and reconcile them against the budget.' }
     ],
     idealInvestor: [
       'Active capital builders expanding their liquid investment reserves.',
@@ -59,7 +59,7 @@ const STRATEGIES: StrategyDetail[] = [
     capitalThinking: 'OCG explores senior lender bridge debt for acquisition and construction draws first. Your personal cash is better preserved as contingency reserves and financial flexibility against unexpected delays.',
     riskAndFinancing: 'Senior debt facility typically funds 85–90% of purchase price and 100% of renovation budget. Investor equity contributes 10–15% down payment plus 6 months of interest carry cushion.',
     sampleProperty: {
-      address: '248 S Rutan Ave',
+      address: 'Craftsman renovation example',
       neighborhood: 'College Hill',
       arv: 240000,
       rehab: 48500,
@@ -88,7 +88,7 @@ const STRATEGIES: StrategyDetail[] = [
     capitalThinking: 'The refinance exit must be stress-tested BEFORE purchase. If the post-renovation appraisal does not support a 75% LTV cash-out covering all initial capital and debt service (DSCR > 1.25x), the deal is rejected.',
     riskAndFinancing: 'Initial bridge loan transitions to a 30-year fixed DSCR rental mortgage. Rental income must cover PITI by at least 1.20x to 1.25x.',
     sampleProperty: {
-      address: '1420 N Holyoke Ave',
+      address: 'Rental refinance example',
       neighborhood: 'Fairmount / WSU Tech Corridor',
       arv: 185000,
       rehab: 34000,
@@ -109,14 +109,14 @@ const STRATEGIES: StrategyDetail[] = [
       { stage: '4. Compound', desc: 'Benefit from principal amortization, appreciation, and tax write-offs.' }
     ],
     idealInvestor: [
-      'Busy professionals seeking passive real estate exposure with zero day-to-day hassles.',
+      'Investors who plan to delegate daily operations to a property manager.',
       'Capital allocators diversifying out of volatile equity markets into hard assets.',
       'Retirement investors seeking reliable monthly cash yields.'
     ],
     capitalThinking: 'Prioritizes immediate stability and downside protection over high-intensity renovation margins. 20–25% equity down payment with low-leverage fixed debt.',
     riskAndFinancing: 'Conventional or DSCR 30-year fixed debt. Conservative cash reserve allocation (minimum $5,000 per door) to weather tenant turns.',
     sampleProperty: {
-      address: '834 S Green St',
+      address: 'Stabilized rental example',
       neighborhood: 'South City / Linwood Park',
       arv: 145000,
       rehab: 0,
@@ -275,10 +275,11 @@ export function Invest() {
               <div className="p-6 sm:p-8 rounded-3xl bg-slate-950 border border-slate-800 shadow-xl flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-blue-400">Representative Case Model</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-blue-400">Illustrative investment model</span>
                     <span className="text-xs font-mono text-slate-400">{currentStrategy.sampleProperty.neighborhood}</span>
                   </div>
                   <h4 className="text-xl font-bold text-white mb-6">{currentStrategy.sampleProperty.address}</h4>
+                  <p className="mb-4 text-xs leading-relaxed text-slate-400">Hypothetical figures for comparing strategies. Actual costs, financing and returns vary by property.</p>
 
                   <div className="space-y-3 font-mono text-xs">
                     <div className="flex justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">

@@ -116,6 +116,23 @@ export default async function handler(request: Request, context?: { ip?: string;
   }
   const lang = typeof payload.lang === "string" ? payload.lang : "en";
 
+  // Plan and validate expressive spoken length BEFORE consuming daily voice budget,
+  // so empty or oversized expressive requests never waste quota.
+  const plan = payload.expressive === true
+    ? planDelivery(text, { lang, intent: payload.intent, emotion: payload.emotion })
+    : null;
+  if (plan) {
+    if (plan.segments.length === 0) {
+      return new Response(JSON.stringify({ error: "Nothing to say." }), { status: 400, headers: jsonHeaders });
+    }
+    if (plan.spokenText.length > MAX_SPOKEN_CHARS) {
+      return new Response(JSON.stringify({ error: "That reply is too long to speak." }), {
+        status: 413,
+        headers: jsonHeaders,
+      });
+    }
+  }
+
   // Meter before synthesis; fail closed when the meter is unavailable.
   try {
     const store = await platformBudgetStore();
@@ -142,17 +159,7 @@ export default async function handler(request: Request, context?: { ip?: string;
   // metered once, however many segments it takes. Any failure returns the
   // same fail-closed errors as the plain path, and the client falls back
   // to the labeled basic browser voice for that reply.
-  if (payload.expressive === true) {
-    const plan = planDelivery(text, { lang, intent: payload.intent, emotion: payload.emotion });
-    if (plan.segments.length === 0) {
-      return new Response(JSON.stringify({ error: "Nothing to say." }), { status: 400, headers: jsonHeaders });
-    }
-    if (plan.spokenText.length > MAX_SPOKEN_CHARS) {
-      return new Response(JSON.stringify({ error: "That reply is too long to speak." }), {
-        status: 413,
-        headers: jsonHeaders,
-      });
-    }
+  if (plan) {
     try {
       const parts: { wav: ArrayBuffer; pauseAfterMs: number }[] = [];
       let genTotal = 0;

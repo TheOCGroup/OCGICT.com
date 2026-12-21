@@ -14,6 +14,7 @@ import {
   ArrowRight,
   Clock
 } from 'lucide-react';
+import { submitLead } from '@/lib/leadIntake';
 import { loadStrategyBrief } from '@/lib/persistence';
 
 export function Contact() {
@@ -35,12 +36,13 @@ export function Contact() {
     propertyCondition: 'Needs Cosmetic Updates',
     sellerTimeline: 'Within 30 Days',
     // Capital Partner Fields
-    lendingFacility: 'Private Debt / Bridge Financing',
+    lendingFacility: 'Private Debt / 1st Lien Senior Bridge Loan',
     // Common Message
     message: ''
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submittedReference, setSubmittedReference] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -52,9 +54,15 @@ export function Contact() {
       sessionStorage.removeItem("ocg:g-contact-handoff");
       const handoff = JSON.parse(raw);
       if (typeof handoff?.timestamp !== "number" || Date.now() - handoff.timestamp > 30 * 60 * 1000) return;
+      if (handoff.role === "investor" || handoff.role === "seller" || handoff.role === "capital") {
+        setRole(handoff.role);
+      }
       if (typeof handoff.summary === "string" && handoff.summary.trim()) {
         setFormData(previous => ({
           ...previous,
+          strategyInterest: typeof handoff.strategyInterest === "string" && handoff.strategyInterest.trim()
+            ? handoff.strategyInterest.trim()
+            : previous.strategyInterest,
           message: handoff.summary.slice(0, 2400),
         }));
       }
@@ -79,20 +87,21 @@ export function Contact() {
     setSending(true);
     setSubmitError(null);
     try {
+      const { capitalAmount, strategyInterest, investorExperience, propertyAddress, propertyCondition, sellerTimeline, lendingFacility } = formData;
+      const details = role === "investor"
+        ? { capitalAmount, strategyInterest, investorExperience }
+        : role === "seller"
+          ? { propertyAddress, propertyCondition, sellerTimeline }
+          : { lendingFacility };
       const fields = new URLSearchParams({
         "form-name": "ocg-contact",
         role, name: formData.name.trim(), email: formData.email.trim(),
         phone: formData.phone.trim(), message: formData.message.slice(0, 4000),
-        details: JSON.stringify(formData).slice(0, 8000),
+        details: JSON.stringify(details),
+        "bot-field": String(new FormData(e.currentTarget as HTMLFormElement).get("bot-field") ?? ""),
       });
-      const response = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: fields.toString(),
-      });
-      // Netlify's form endpoint acknowledges a submission with an HTTP success code.
-      // Do not claim CRM delivery or human receipt.
-      if (!response.ok) throw new Error("Unable to submit your request.");
+      const receipt = await submitLead(fields);
+      setSubmittedReference(receipt.reference || null);
       setSubmitted(true);
     } catch {
       setSubmitError("We couldn't confirm the submission. Your information is still here. Please use the email option below.");
@@ -137,16 +146,21 @@ export function Contact() {
             <div className="p-8 sm:p-10 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl">
               
               {submitted ? (
-                <div className="text-center py-12 space-y-4">
+                <div role="status" className="text-center py-12 space-y-4">
                   <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center mx-auto mb-4">
                     <CheckCircle2 size={32} />
                   </div>
-                  <h3 className="text-2xl font-bold text-white">Your request was accepted for delivery</h3>
+                  <h3 className="text-2xl font-bold text-white">Your request was recorded</h3>
                   <p className="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-                    <strong className="text-white">{formData.name}</strong>, your request was accepted by the website. OCG will review it; this is not an appointment confirmation. You can also call (720) 620-9929.
+                    Thank you, <strong className="text-white">{formData.name}</strong>. OCG will review your request and follow up with a reviewed assessment. Preliminary estimates are illustrative and non-binding.
                   </p>
-                  <a className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white" href={`mailto:theocgroupict@gmail.com?subject=${encodeURIComponent(`OCG ${role} strategy inquiry`)}&body=${encodeURIComponent(Object.entries(formData).filter(([, value]) => value).map(([key, value]) => `${key}: ${value}`).join("\n"))}`}>Open request in email</a>
-                  <button type="button" onClick={() => setSubmitted(false)} className="block mx-auto text-sm text-blue-300 underline">Edit request</button>
+                  {submittedReference && (
+                    <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-900/60 text-xs text-emerald-300 inline-block font-mono">
+                      Confirmation reference: {submittedReference}
+                    </div>
+                  )}
+
+                  <button type="button" onClick={() => setSubmitted(false)} className="block mx-auto text-sm text-blue-300 underline">Return to the request form</button>
                   {briefAttached && (
                     <div className="p-3 rounded-xl bg-blue-950/40 border border-blue-900/60 text-xs text-blue-300 inline-block font-mono">
                       Strategy brief reference: {briefId}. Include your brief in the email if you want OCG to review it.
@@ -167,6 +181,7 @@ export function Contact() {
                     <div className="grid grid-cols-3 gap-3">
                       <button
                         type="button"
+                        aria-pressed={role === 'investor'}
                         onClick={() => setRole('investor')}
                         className={`p-3.5 rounded-2xl border text-center transition-all cursor-pointer ${
                           role === 'investor'
@@ -180,6 +195,7 @@ export function Contact() {
 
                       <button
                         type="button"
+                        aria-pressed={role === 'seller'}
                         onClick={() => setRole('seller')}
                         className={`p-3.5 rounded-2xl border text-center transition-all cursor-pointer ${
                           role === 'seller'
@@ -193,6 +209,7 @@ export function Contact() {
 
                       <button
                         type="button"
+                        aria-pressed={role === 'capital'}
                         onClick={() => setRole('capital')}
                         className={`p-3.5 rounded-2xl border text-center transition-all cursor-pointer ${
                           role === 'capital'
@@ -216,10 +233,10 @@ export function Contact() {
                     {role === 'investor' && (
                       <div className="grid sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs text-slate-400 font-medium mb-1.5">
+                          <label htmlFor="contact-capitalAmount" className="block text-xs text-slate-400 font-medium mb-1.5">
                             Available Liquid Capital
                           </label>
-                          <select
+                          <select id="contact-capitalAmount"
                             value={formData.capitalAmount}
                             onChange={(e) => setFormData({ ...formData, capitalAmount: e.target.value })}
                             className="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-blue-400 focus:outline-none"
@@ -232,10 +249,10 @@ export function Contact() {
                         </div>
 
                         <div>
-                          <label className="block text-xs text-slate-400 font-medium mb-1.5">
+                          <label htmlFor="contact-strategyInterest" className="block text-xs text-slate-400 font-medium mb-1.5">
                             Primary Strategy Focus
                           </label>
-                          <select
+                          <select id="contact-strategyInterest"
                             value={formData.strategyInterest}
                             onChange={(e) => setFormData({ ...formData, strategyInterest: e.target.value })}
                             className="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-blue-400 focus:outline-none"
@@ -253,10 +270,10 @@ export function Contact() {
                     {role === 'seller' && (
                       <div className="grid sm:grid-cols-2 gap-4">
                         <div className="sm:col-span-2">
-                          <label className="block text-xs text-slate-400 font-medium mb-1.5">
+                          <label htmlFor="contact-propertyAddress" className="block text-xs text-slate-400 font-medium mb-1.5">
                             Wichita Property Address *
                           </label>
-                          <input
+                          <input id="contact-propertyAddress" autoComplete="street-address" maxLength={400}
                             type="text"
                             placeholder="e.g. 248 S Rutan Ave, Wichita, KS"
                             value={formData.propertyAddress}
@@ -267,10 +284,10 @@ export function Contact() {
                         </div>
 
                         <div>
-                          <label className="block text-xs text-slate-400 font-medium mb-1.5">
+                          <label htmlFor="contact-propertyCondition" className="block text-xs text-slate-400 font-medium mb-1.5">
                             Estimated Condition
                           </label>
-                          <select
+                          <select id="contact-propertyCondition"
                             value={formData.propertyCondition}
                             onChange={(e) => setFormData({ ...formData, propertyCondition: e.target.value })}
                             className="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-amber-400 focus:outline-none"
@@ -283,10 +300,10 @@ export function Contact() {
                         </div>
 
                         <div>
-                          <label className="block text-xs text-slate-400 font-medium mb-1.5">
+                          <label htmlFor="contact-sellerTimeline" className="block text-xs text-slate-400 font-medium mb-1.5">
                             Desired Closing Timeline
                           </label>
-                          <select
+                          <select id="contact-sellerTimeline"
                             value={formData.sellerTimeline}
                             onChange={(e) => setFormData({ ...formData, sellerTimeline: e.target.value })}
                             className="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-amber-400 focus:outline-none"
@@ -302,10 +319,10 @@ export function Contact() {
                     {/* Capital Partner Fields */}
                     {role === 'capital' && (
                       <div>
-                        <label className="block text-xs text-slate-400 font-medium mb-1.5">
+                        <label htmlFor="contact-lendingFacility" className="block text-xs text-slate-400 font-medium mb-1.5">
                           Capital Structure Focus
                         </label>
-                        <select
+                        <select id="contact-lendingFacility"
                           value={formData.lendingFacility}
                           onChange={(e) => setFormData({ ...formData, lendingFacility: e.target.value })}
                           className="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs focus:border-purple-400 focus:outline-none"
@@ -326,8 +343,8 @@ export function Contact() {
 
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs text-slate-400 font-medium mb-1.5">Full Name *</label>
-                        <input
+                        <label htmlFor="contact-name" className="block text-xs text-slate-400 font-medium mb-1.5">Full Name *</label>
+                        <input id="contact-name" autoComplete="name" maxLength={180}
                           type="text"
                           placeholder="First and Last Name"
                           value={formData.name}
@@ -338,8 +355,8 @@ export function Contact() {
                       </div>
 
                       <div>
-                        <label className="block text-xs text-slate-400 font-medium mb-1.5">Phone Number *</label>
-                        <input
+                        <label htmlFor="contact-phone" className="block text-xs text-slate-400 font-medium mb-1.5">Phone Number *</label>
+                        <input id="contact-phone" autoComplete="tel" maxLength={60}
                           type="tel"
                           placeholder="(316) 000-0000"
                           value={formData.phone}
@@ -351,8 +368,8 @@ export function Contact() {
                     </div>
 
                     <div>
-                      <label className="block text-xs text-slate-400 font-medium mb-1.5">Email Address *</label>
-                      <input
+                      <label htmlFor="contact-email" className="block text-xs text-slate-400 font-medium mb-1.5">Email Address *</label>
+                      <input id="contact-email" autoComplete="email" maxLength={254}
                         type="email"
                         placeholder="you@email.com"
                         value={formData.email}
@@ -363,8 +380,8 @@ export function Contact() {
                     </div>
 
                     <div>
-                      <label className="block text-xs text-slate-400 font-medium mb-1.5">Additional Notes (Optional)</label>
-                      <textarea
+                      <label htmlFor="contact-message" className="block text-xs text-slate-400 font-medium mb-1.5">Additional Notes (Optional)</label>
+                      <textarea id="contact-message" maxLength={4000}
                         rows={2}
                         placeholder="Any specific questions, timelines, or context..."
                         value={formData.message}
@@ -390,7 +407,7 @@ export function Contact() {
                     disabled={sending}
                     className="w-full py-4 rounded-xl bg-blue-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-blue-500 transition-all shadow-xl shadow-blue-950 cursor-pointer"
                   >
-                    Prepare Strategy Request
+                    {sending ? "Sending request…" : "Send Strategy Request"}
                   </button>
 
                 </form>
@@ -413,7 +430,7 @@ export function Contact() {
                     <Phone size={16} className="text-blue-400 shrink-0" />
                     <div>
                       <div className="text-[10px] text-slate-500 uppercase font-bold">Direct Phone</div>
-                      <div className="text-slate-200 font-semibold">(720) 620-9929</div>
+                      <a className="text-slate-200 font-semibold hover:underline" href="tel:+17206209929">(720) 620-9929</a>
                     </div>
                   </div>
 
@@ -421,7 +438,7 @@ export function Contact() {
                     <Mail size={16} className="text-blue-400 shrink-0" />
                     <div>
                       <div className="text-[10px] text-slate-500 uppercase font-bold">Official Email</div>
-                      <div className="text-slate-200 font-semibold">theocgroupict@gmail.com</div>
+                      <a className="text-slate-200 font-semibold hover:underline" href="mailto:theocgroupict@gmail.com">theocgroupict@gmail.com</a>
                     </div>
                   </div>
 

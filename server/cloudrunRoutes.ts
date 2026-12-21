@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import path from "node:path";
 
 /**
@@ -148,8 +149,14 @@ export const SECURITY_HEADERS = [
 export function trustedClientIp(xForwardedFor: string | string[] | undefined, remoteAddress?: string): string {
   const raw = Array.isArray(xForwardedFor) ? xForwardedFor.join(",") : xForwardedFor || "";
   const parts = raw.split(",").map((p) => p.trim()).filter(Boolean);
-  if (parts.length) return parts[parts.length - 1];
-  return remoteAddress || "unknown";
+  // Validate only the platform-appended hop. Invalid values cannot promote
+  // a preceding, client-supplied address into the trusted rate-limit key.
+  const supplied = parts.at(-1);
+  const address = supplied && isIP(supplied)
+    ? supplied
+    : remoteAddress && isIP(remoteAddress) ? remoteAddress : "unknown";
+  const mappedV4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
+  return mappedV4 && isIP(mappedV4[1]) === 4 ? mappedV4[1] : address;
 }
 
 /**

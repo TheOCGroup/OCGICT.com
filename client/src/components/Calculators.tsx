@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { DollarSign, Shield, Calculator, Info, CheckCircle2, ArrowRight, Sparkles, TrendingUp } from 'lucide-react';
+import { useLocation } from 'wouter';
 
 export function Calculators() {
+  const [, setLocation] = useLocation();
   const [arv, setArv] = useState<number>(250000);
   const [rehab, setRehab] = useState<number>(45000);
 
@@ -192,8 +194,35 @@ export function Calculators() {
               </div>
             </div>
 
-            {/* Prompt G Callout */}
-            <div className="mt-6 pt-4 border-t border-slate-800 text-center">
+            {/* Unified Renovation Quote Handoff & Prompt G Callout */}
+            <div className="mt-6 pt-4 border-t border-slate-800 space-y-3 text-center">
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    const summary = [
+                      "Illustrative Renovation Quote Request (Non-Binding Estimate):",
+                      `- Target ARV: $${arv.toLocaleString()}`,
+                      `- Estimated Renovation Scope: $${rehab.toLocaleString()}`,
+                      `- 70% Rule Max Allowable Offer (MAO): $${mao.toLocaleString()}`,
+                      `- Recommended Contingency Reserves: $${reserveRecommendation.toLocaleString()}`,
+                      "Please review my Wichita property details and prepare a formal renovation scope assessment.",
+                    ].join("\n");
+                    sessionStorage.setItem("ocg:g-contact-handoff", JSON.stringify({
+                      source: "renovation-calculator",
+                      role: "investor",
+                      strategyInterest: "Fix & Flip Renovation",
+                      summary,
+                      timestamp: Date.now(),
+                    }));
+                  } catch { /* fallback to clean /contact navigation */ }
+                  setLocation("/contact");
+                }}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors"
+              >
+                <span>Request Renovation Quote With These Numbers</span>
+                <ArrowRight size={14} />
+              </button>
               <a 
                 href="#g" onClick={(event) => { event.preventDefault(); window.dispatchEvent(new Event("ocg:open-g")); }} 
                 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-400 hover:text-blue-300 transition-colors"

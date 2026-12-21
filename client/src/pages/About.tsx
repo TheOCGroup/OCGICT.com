@@ -36,7 +36,7 @@ const FOUNDER_CONVERGENCE = [
   },
   {
     phase: '03',
-    title: 'Licensed Real Estate Brokerage',
+    title: 'Real Estate Transactions',
     desc: 'Transactional precision, local zoning nuances, off-market contracts, and direct seller representation without intermediation noise.',
     icon: Briefcase,
     tag: 'Market Fluency'
@@ -156,7 +156,7 @@ export function About() {
                   "We built OCG because we wanted a company that treats real estate with architectural respect, protects capital with strict underwriting discipline, and uses artificial intelligence not as a gimmick, but as an operational engine."
                 </blockquote>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Genaro brings years of hands-on experience in Wichita housing stock, from historic College Hill Craftsman renovations to East Wichita mid-century stabilization, backed by rigorous risk analysis and proprietary software systems.
+                  Genaro focuses on Wichita housing stock, including historic Craftsman homes and mid-century properties, with an emphasis on renovation scope and risk analysis.
                 </p>
               </div>
 
@@ -182,7 +182,7 @@ export function About() {
             </h2>
 
             <p className="mt-4 text-base sm:text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">
-              OCG LAB is the technology and AI research unit of OCG. We build custom agentic workflows, multi-agent underwriting pipelines, spatial property visualizations, and conversational interfaces tailored to real-world real estate operations.
+              OCG LAB is an operationally separate sister company under Ocasio Collective focused on commercial software, intelligent agents, operating systems, and technology infrastructure—providing the real estate intelligence pipelines deployed across OCG ICT operations.
             </p>
 
             <div className="mt-8 grid sm:grid-cols-3 gap-4 text-left max-w-4xl mx-auto">

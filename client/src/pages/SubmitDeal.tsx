@@ -1,3 +1,4 @@
+import { submitLead } from "@/lib/leadIntake";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
@@ -19,15 +20,7 @@ async function submitDeal(data: Record<string, unknown>) {
   for (const [key, value] of Object.entries(data)) {
     if (value !== null && value !== undefined) fields.set(key, String(value));
   }
-  const res = await fetch("/", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: fields.toString(),
-  });
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(err || `Submission failed (${res.status})`);
-  }
+  await submitLead(fields);
 }
 
 const inputCls = "w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors";
