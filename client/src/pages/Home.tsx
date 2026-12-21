@@ -31,7 +31,7 @@ export function Home() {
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-[#070A0F] text-slate-100 selection:bg-blue-600 selection:text-white">
       {handshakeCandidate && <PartnershipHandshakeHero />}
-      <section id="ocg-ict-overview" tabIndex={-1} className="scroll-mt-20 relative flex min-h-[84vh] items-center justify-center overflow-hidden border-b border-slate-800">
+      <section id="ocg-ict-overview" tabIndex={-1} className="scroll-mt-20 relative flex min-h-[78vh] items-start justify-center overflow-hidden border-b border-slate-800">
         <motion.div
           initial={{ scale: 1.08 }}
           animate={{ scale: 1.02 }}
@@ -52,7 +52,7 @@ export function Home() {
           />
         </motion.div>
 
-        <div className="container relative z-10 mx-auto px-4 pt-12 pb-24 sm:px-6 lg:px-8 lg:pt-14 lg:pb-24">
+        <div className="container relative z-10 mx-auto px-4 pt-8 pb-24 sm:px-6 lg:px-8 lg:pt-8 lg:pb-24">
           <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
             <motion.div
               initial="hidden"
@@ -144,8 +144,8 @@ export function Home() {
               className="relative mx-auto w-full max-w-xl"
             >
               <div className="absolute -inset-8 rounded-[2rem] bg-gradient-to-br from-amber-500/10 via-blue-500/10 to-transparent blur-2xl" />
-              <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950/78 p-5 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-7">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+              <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950/78 p-5 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-6">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <div>
                     <div className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-400">Selling a Wichita Property?</div>
                     <div className="mt-1 text-lg font-extrabold text-white">Start with the address. We do the research.</div>
@@ -159,7 +159,7 @@ export function Home() {
                   </motion.div>
                 </div>
 
-                <div className="mt-5 grid gap-3">
+                <div className="mt-4 grid gap-2.5">
                   {[
                     ['1', 'Enter your address', 'We begin property and public-record research.'],
                     ['2', 'Answer a few questions', 'Condition, timing, and contact—nothing unnecessary.'],
@@ -171,7 +171,7 @@ export function Home() {
                       initial={{ opacity: 0, x: 18 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.55 + index * 0.12 }}
-                      className="group flex gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3.5 transition-colors hover:border-amber-500/30"
+                      className="group flex gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 transition-colors hover:border-amber-500/30"
                     >
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-amber-500/30 bg-amber-500/10 text-xs font-black text-amber-400">{number}</div>
                       <div>
@@ -184,11 +184,11 @@ export function Home() {
 
                 <Link
                   href="/sell"
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-4 text-xs font-black uppercase tracking-wider text-slate-950 transition-all hover:bg-amber-100"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-xs font-black uppercase tracking-wider text-slate-950 transition-all hover:bg-amber-100"
                 >
                   Start My Property Review <ArrowRight size={14} />
                 </Link>
-                <p className="mt-3 text-center text-[10px] leading-relaxed text-slate-500">Preliminary offers are non-binding and subject to verification and walkthrough. If reliable data is insufficient, the property is routed for human review.</p>
+                <p className="mt-2.5 text-center text-[10px] leading-relaxed text-slate-500">Preliminary offers are non-binding and subject to verification and walkthrough. If reliable data is insufficient, the property is routed for human review.</p>
               </div>
             </motion.div>
           </div>
