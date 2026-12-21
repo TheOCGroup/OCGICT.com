@@ -52,7 +52,7 @@ export function Home() {
           />
         </motion.div>
 
-        <div className="container relative z-10 mx-auto px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+        <div className="container relative z-10 mx-auto px-4 pt-12 pb-24 sm:px-6 lg:px-8 lg:pt-14 lg:pb-24">
           <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
             <motion.div
               initial="hidden"
@@ -75,12 +75,21 @@ export function Home() {
                 <OCGWordmark size="hero" />
               </div>
 
-              <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl">
-                ACQUIRE INTELLIGENTLY.<br />
-                <span className="bg-gradient-to-r from-blue-400 via-blue-200 to-slate-200 bg-clip-text text-transparent">
-                  TRANSFORM STRATEGICALLY.
-                </span>
-              </h1>
+              {handshakeCandidate ? (
+                <h2 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl">
+                  ACQUIRE INTELLIGENTLY.<br />
+                  <span className="bg-gradient-to-r from-blue-400 via-blue-200 to-slate-200 bg-clip-text text-transparent">
+                    TRANSFORM STRATEGICALLY.
+                  </span>
+                </h2>
+              ) : (
+                <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl">
+                  ACQUIRE INTELLIGENTLY.<br />
+                  <span className="bg-gradient-to-r from-blue-400 via-blue-200 to-slate-200 bg-clip-text text-transparent">
+                    TRANSFORM STRATEGICALLY.
+                  </span>
+                </h1>
+              )}
 
               <p className="mt-6 max-w-2xl text-base font-normal leading-relaxed text-slate-200 drop-shadow sm:text-lg lg:text-xl">
                 Real estate investment, acquisition, renovation strategy, and consulting built around Wichita property intelligence and disciplined execution.

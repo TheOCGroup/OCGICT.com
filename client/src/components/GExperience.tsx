@@ -1003,7 +1003,7 @@ export function GExperience({ embedded = false, active = true }: { embedded?: bo
             <button type="submit" disabled={!inputVal.trim() || isTyping} aria-label="Send message" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-500 text-slate-950 hover:bg-sky-400 disabled:opacity-35"><Send size={17}/></button>
           </form>
           <div className="mt-2 flex items-center justify-between gap-2 px-1 text-[11px] text-slate-400">
-            <span role="status" className="truncate">{rtStatusText() ?? (listening ? "Listening…" : voiceStatus === "Voice paused" || voiceStatus === "Voice is off" ? (realtimeAvailable ? "Realtime voice ready" : kokoroAvailable ? "OCG voice ready (preview)" : browserVoiceOn ? (browserVoiceState === "ready" ? "OCG voice ready (on-device)" : "OCG voice (on-device) — tap Talk to G") : "Basic browser voice ready") : voiceStatus)}</span>
+            <span role="status" className="min-w-0 shrink truncate">{rtStatusText() ?? (listening ? "Listening…" : voiceStatus === "Voice paused" || voiceStatus === "Voice is off" ? (realtimeAvailable ? "Realtime voice ready" : kokoroAvailable ? "OCG voice ready (preview)" : browserVoiceOn ? (browserVoiceState === "ready" ? "OCG voice ready (on-device)" : "OCG voice (on-device)") : "Text mode") : voiceStatus)}</span>
             <div className="flex shrink-0 items-center gap-3">
               {rtActive ? (
                 <button type="button" onClick={toggleRtMute} className="hover:text-white" aria-label={rtMuted ? "Unmute microphone" : "Mute microphone"}>{rtMuted ? "Unmute" : "Mute"}</button>
@@ -1014,7 +1014,7 @@ export function GExperience({ embedded = false, active = true }: { embedded?: bo
               <a href="mailto:theocgroupict@gmail.com" className="text-sky-300 hover:text-sky-100">Email The OC Group</a>
             </div>
           </div>
-          <p className="mt-1 px-1 text-[10px] text-slate-500">{realtimeAvailable ? "Realtime voice — talk naturally, interrupt anytime." : kokoroAvailable ? "OCG voice (preview) — our own voice, still being tested. Text chat is fully available." : browserVoiceOn ? "OCG voice runs on your device — the first use downloads the voice model once. Text chat is fully available." : "Basic browser voice — text chat is fully available."}</p>
+          <p className="mt-1 px-1 text-[10px] text-slate-500">{realtimeAvailable ? "Realtime voice — talk naturally, interrupt anytime." : kokoroAvailable ? "OCG voice (preview) — our own voice, still being tested. Text chat is fully available." : browserVoiceOn ? "OCG voice runs on your device — the first use downloads the voice model once. Text chat is fully available." : "Text chat is active — natural Achird voice is temporarily unavailable."}</p>
         </div>
       </div>
     );
